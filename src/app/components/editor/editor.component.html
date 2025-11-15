@@ -1,0 +1,29 @@
+<div class="editor-container">
+  <!-- Editor card -->
+  <div class="card editor-card">
+    <h2 class="card-title">Document Editor</h2>
+    <quill-editor
+      [(ngModel)]="content"
+      (onContentChanged)="handleChanges()"
+      placeholder="Start typing your document..."
+    ></quill-editor>
+  </div>
+
+  <!-- User panel -->
+  <div class="card users-card">
+    <h2 class="card-title">Users in this document</h2>
+
+    <ul class="user-list" *ngIf="usersInDoc.length > 0; else noUsers">
+      <li *ngFor="let user of usersInDoc">
+        <span class="user-avatar">{{ user.name[0] }}</span>
+        <span class="user-name">{{ user.name }}</span>
+      </li>
+    </ul>
+
+    <ng-template #noUsers>
+      <p class="no-users">No users currently in the document.</p>
+    </ng-template>
+
+    <button class="add-user-btn" (click)="addUser()">+ Add User</button>
+  </div>
+</div>

@@ -1,0 +1,71 @@
+<div class="app-container">
+  <header class="header">
+    <div class="logo">
+      <span class="material-icons logo-icon">description</span>
+      <span>Docs</span>
+    </div>
+    <div class="search-bar">
+      <span class="material-icons">search</span>
+      <input type="text" placeholder="Search documents">
+    </div>
+    <div class="user-actions">
+      <button class="icon-button">
+        <span class="material-icons">apps</span>
+      </button>
+      <button class="icon-button">
+        <span class="material-icons">notifications</span>
+      </button>
+      <div class="user-avatar">U</div>
+    </div>
+  </header>
+
+  <div class="content-area">
+    <aside class="sidebar">
+      <div class="sidebar-item active">
+        <span class="material-icons">home</span>
+        <span>Home</span>
+      </div>
+      <div class="sidebar-item">
+        <span class="material-icons">folder</span>
+        <span>My Documents</span>
+      </div>
+      <div class="sidebar-item">
+        <span class="material-icons">star</span>
+        <span>Starred</span>
+      </div>
+      <div class="sidebar-item">
+        <span class="material-icons">schedule</span>
+        <span>Recent</span>
+      </div>
+      <div class="sidebar-item">
+        <span class="material-icons">delete</span>
+        <span>Trash</span>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="documents-header">
+        <h1 class="documents-title">Recent Documents</h1>
+        <button class="create-button">
+          <span class="material-icons">add</span>
+          Create
+        </button>
+      </div>
+
+      <div class="documents-grid">
+        <div class="document-card" *ngFor="let doc of documents" (click)="handleClick(doc._id)">
+          <div class="document-thumbnail">
+            <span class="material-icons" style="font-size: 48px;">article - {{ doc._id }}</span>
+          </div>
+          <div class="document-content">
+            <h3 class="document-title">{{ doc.title }}</h3>
+            <p class="document-preview">{{ doc.content }}</p>
+            <div class="document-meta">
+              <span>Modified: {{ doc.updatedAt | date:'medium' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
