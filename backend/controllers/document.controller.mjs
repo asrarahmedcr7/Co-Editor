@@ -27,4 +27,17 @@ export default class DocumentController {
             console.log(err);
         }
     }
+    static async addCollaborator(req, res) {
+        const docId = req.params.id;
+        const username = req.body.username;
+        try {
+            const result = await DocumentService.addCollaborator(docId, username);
+            if (result == -1) return res.status(200).json({ success: false, message: "User not found" });
+            else if (result == 0) return res.status(200).json({ success: false, message: "User already exists" });
+            else res.status(200).json({ success: true, username: result});
+        }
+        catch(err) {
+            console.log(err);
+        }
+    }
 }

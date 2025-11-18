@@ -1,29 +1,124 @@
-<div class="editor-container">
-  <!-- Editor card -->
-  <div class="card editor-card">
-    <h2 class="card-title">Document Editor</h2>
-    <quill-editor
-      [(ngModel)]="content"
-      (onContentChanged)="handleChanges()"
-      placeholder="Start typing your document..."
-    ></quill-editor>
+<nav class="navbar">
+  <div class="navbar-left">
+    <div class="logo">
+      <i class="fas fa-users-edit"></i>
+      <span>Co-Editor</span>
+    </div>
+    <div class="nav-buttons">
+      <button class="nav-btn" (click)="newDocument()">
+        <i class="fas fa-plus"></i>
+        New
+      </button>
+      <button class="nav-btn" (click)="saveDocument()">
+        <i class="fas fa-save"></i>
+        Save
+      </button>
+      <button class="nav-btn" (click)="shareDocument()">
+        <i class="fas fa-share"></i>
+        Share
+      </button>
+    </div>
   </div>
 
-  <!-- User panel -->
-  <div class="card users-card">
-    <h2 class="card-title">Users in this document</h2>
+  <div class="navbar-right">
+    <div class="user-profile">
+      <div class="user-avatar">
+        {{ getUserInitial() }}
+      </div>
+      <div class="user-info">
+        <span class="username">{{ currentUser.username }}</span>
+        <span class="user-email">{{ currentUser.email }}</span>
+      </div>
+      <div class="dropdown-arrow">
+        <i class="fas fa-chevron-down"></i>
+      </div>
+    </div>
+  </div>
+</nav>
 
-    <ul class="user-list" *ngIf="usersInDoc.length > 0; else noUsers">
-      <li *ngFor="let user of usersInDoc">
-        <span class="user-avatar">{{ user.name[0] }}</span>
-        <span class="user-name">{{ user.name }}</span>
-      </li>
-    </ul>
+<div class="editor-container">
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h3>Collaborators</h3>
+      <span class="collab-count">{{ collaborators.length }}</span>
+    </div>
 
-    <ng-template #noUsers>
-      <p class="no-users">No users currently in the document.</p>
-    </ng-template>
+    <div class="collab-list">
+      <div *ngFor="let c of collaborators" class="collab-item">
+        <div class="avatar" [ngStyle]="{'background-color': getColorForName(c.username)}">
+          {{ c.username[0] | uppercase }}
+        </div>
+        <div class="collab-info">
+          <span class="collab-name">{{ c.username }}</span>
+          <span class="collab-role">{{ c.role }}</span>
+        </div>
+        <div class="collab-status" [class.active]="c.isActive"></div>
+      </div>
+    </div>
 
-    <button class="add-user-btn" (click)="addUser()">+ Add User</button>
+    <div class="add-collab-section">
+      <button class="add-btn" (click)="toggleSearch()">
+        <i class="fas fa-user-plus"></i>
+        Add Collaborator
+      </button>
+
+      <div *ngIf="showSearch" class="search-box">
+        <div class="search-input">
+          <i class="fas fa-search"></i>
+          <input 
+            type="text"
+            placeholder="Search by username or email" 
+            [(ngModel)]="searchQuery"
+            (keyup.enter)="addCollaborator()"
+          />
+        </div>
+        <button class="search-add-btn" (click)="addCollaborator()">
+          Add
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="editor-area">
+    <div class="document-header">
+      <input 
+        type="text" 
+        class="document-title" 
+        [(ngModel)]="documentTitle" 
+        placeholder="Untitled Document"
+      />
+      <div class="document-actions">
+        <button class="action-btn" title="Comments">
+          <i class="far fa-comment"></i>
+        </button>
+        <button class="action-btn" title="Version History">
+          <i class="fas fa-history"></i>
+        </button>
+        <button class="action-btn" title="More Options">
+          <i class="fas fa-ellipsis-h"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="card editor-card">
+      <quill-editor
+        [(ngModel)]="content"
+        (onContentChanged)="handleChanges()"
+        placeholder="Start typing your document..."
+        [modules]="editorConfig"
+      ></quill-editor>
+    </div>
+
+    <div class="editor-footer">
+      <div class="status-info">
+        <div class="save-status" [class.saving]="isSaving" [class.saved]="!isSaving">
+          <i class="fas" [class.fa-circle-notch]="isSaving" [class.fa-check-circle]="!isSaving"></i>
+          {{ isSaving ? 'Saving...' : 'All changes saved' }}
+        </div>
+        <div class="last-saved">
+          Last saved: {{ lastSaved | date:'medium' }}
+        </div>
+      </div>
+    </div>
   </div>
 </div>

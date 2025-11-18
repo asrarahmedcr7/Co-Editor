@@ -1,93 +1,160 @@
-body {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background: linear-gradient(135deg, #6a11cb, #2575fc);
-  margin: 0;
-  height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
+/* Component-specific styles only - no global styles */
 .auth-wrapper {
+  min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+  padding: 2rem;
 }
 
 .auth-card {
-  background: #fff;
-  padding: 40px 30px;
-  border-radius: 12px;
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-  width: 350px;
+  background: white;
+  padding: 3rem 2.5rem;
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+  width: 100%;
+  max-width: 400px;
   text-align: center;
-  animation: fadeIn 0.5s ease-in-out;
 }
 
 .auth-card h2 {
-  margin-bottom: 10px;
-  color: #333;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--dark);
+  margin-bottom: 0.5rem;
 }
 
 .subtitle {
-  color: #666;
-  font-size: 14px;
-  margin-bottom: 25px;
+  color: var(--gray);
+  margin-bottom: 2rem;
+  font-size: 1rem;
 }
 
 .form-group {
-  margin-bottom: 18px;
+  margin-bottom: 1.5rem;
+  text-align: left;
 }
 
-input {
+.form-group input {
   width: 100%;
-  padding: 12px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  font-size: 14px;
-  outline: none;
-  transition: border-color 0.2s ease;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--light-gray);
+  border-radius: var(--border-radius);
+  font-size: 1rem;
+  transition: var(--transition);
+  background: var(--light);
 }
 
-input:focus {
-  border-color: #2575fc;
-  box-shadow: 0 0 4px rgba(37, 117, 252, 0.4);
+.form-group input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+  background: white;
+}
+
+.form-group input::placeholder {
+  color: var(--gray);
 }
 
 .btn {
   width: 100%;
-  padding: 12px;
-  background: #2575fc;
-  color: #fff;
+  padding: 1rem 1.5rem;
+  background: var(--primary);
+  color: white;
   border: none;
-  border-radius: 8px;
-  font-size: 15px;
+  border-radius: var(--border-radius);
+  font-size: 1rem;
+  font-weight: 600;
   cursor: pointer;
-  transition: background 0.3s ease;
+  transition: var(--transition);
+  margin-bottom: 1.5rem;
 }
 
 .btn:hover {
-  background: #1b5dcc;
+  background: var(--secondary);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(67, 97, 238, 0.3);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.btn:disabled {
+  background: var(--gray);
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
 
 .switch-text {
-  margin-top: 20px;
-  font-size: 14px;
-  color: #555;
+  color: var(--gray);
+  font-size: 0.9rem;
 }
 
 .switch-text a {
-  color: #2575fc;
+  color: var(--primary);
   text-decoration: none;
-  font-weight: 600;
+  font-weight: 500;
+  transition: var(--transition);
 }
 
 .switch-text a:hover {
+  color: var(--secondary);
   text-decoration: underline;
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(-15px); }
-  to { opacity: 1; transform: translateY(0); }
+/* Error states */
+.form-group.error input {
+  border-color: var(--warning);
+  box-shadow: 0 0 0 3px rgba(247, 37, 133, 0.1);
+}
+
+.error-message {
+  color: var(--warning);
+  font-size: 0.8rem;
+  margin-top: 0.5rem;
+  display: block;
+}
+
+/* Loading state */
+.btn.loading {
+  position: relative;
+  color: transparent;
+}
+
+.btn.loading::after {
+  content: '';
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  top: 50%;
+  left: 50%;
+  margin-left: -10px;
+  margin-top: -10px;
+  border: 2px solid transparent;
+  border-top: 2px solid white;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Responsive Design */
+@media (max-width: 480px) {
+  .auth-wrapper {
+    padding: 1rem;
+  }
+  
+  .auth-card {
+    padding: 2rem 1.5rem;
+  }
+  
+  .auth-card h2 {
+    font-size: 1.75rem;
+  }
 }

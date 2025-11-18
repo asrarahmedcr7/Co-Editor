@@ -1,5 +1,6 @@
 import Document from '../models/document.model.mjs';
 import mongoose from 'mongoose';
+import User from '../models/user.model.mjs';
 export default class DocumentService {
     static async createdocument(userId) {
         const document = new Document({
@@ -11,7 +12,9 @@ export default class DocumentService {
         return document;
     }
     static async getdocumentById(documentId) {
-        const document = await Document.findById(documentId);
+        const document = await Document.findById(documentId)
+        .populate('collaborators', 'username')
+        .populate('owner', 'username');
         return document;
     }
     static async updatedocument(documentId, updateData) {
@@ -32,4 +35,16 @@ export default class DocumentService {
         });
         return docs;
     }  
+    static async addCollaborator(docId, username) {
+
+        const collaborator = await User.findOne({ username: username });
+        if (!collaborator) return -1;
+
+        const doc = await Document.findByIdAndUpdate(docId, 
+            { $addToSet: { collaborators:  collaborator._id } },
+            { new: true }
+        );
+        if(!doc.isNew) return 0;
+        return 1;
+    }
 }

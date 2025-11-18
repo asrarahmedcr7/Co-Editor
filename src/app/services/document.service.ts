@@ -17,4 +17,8 @@ export class DocumentService {
     return this.http.get(`${this.api_url}/${docId}`);
   }
 
+  addCollaborator(docId: string, username: string) {
+    return this.http.post(`${this.api_url}/${docId}/add-collaborator`, { username });
+  }
+
 }
