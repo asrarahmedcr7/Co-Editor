@@ -1,7 +1,7 @@
 import { Server as SocketIoServer } from 'socket.io'
 import jwt from 'jsonwebtoken'
 import dotenv from 'dotenv';
-import DocumentService from './services/document.service.mjs';
+import redis from './redis.mjs';
 dotenv.config();
 
 export default function socketConnect(server) {
@@ -29,43 +29,34 @@ export default function socketConnect(server) {
     });
 
     io.on('connection', (socket) => {
-    console.log(`Socket connected... ${socket.id}`);
+        const docId = socket.handshake.query.docId;
+        console.log(`Socket connected... ${socket.id}`);
 
-    let saveTimeout = null;
-    let latestContent = '';
-    let docId = '';
+        socket.on('join', async (username, callback) => {
+            socket.join(docId);
+            callback({ success: true });
+            socket.to(docId).emit('User Joined', username);
+        });
 
-    socket.on('join', (data) => {
-        docId = data.docId;
-        socket.join(docId);
-        console.log(`User joined doc: ${docId}`);
-    });
-
-    socket.on('save', (data) => {
-        latestContent = data.content;
-        docId = data.id;
-
-        // Broadcast content to other users
-        socket.to(docId).emit('update', latestContent);
-
-        // Reset the save buffer timer
-        if (saveTimeout) clearTimeout(saveTimeout);
-
-        // Set a new buffer delay (e.g., 5 seconds)
-        saveTimeout = setTimeout(async () => {
+        socket.on('save', async (data, callback) => {
+            // console.log(data);
             try {
-                await DocumentService.updatedocument(docId, latestContent);
-                console.log(`Document ${docId} auto-saved.`);
-            } catch (err) {
-                console.error(`Failed to save document ${docId}:`, err);
+                await redis.set(`doc-${docId}`, data.content);
+                socket.to(docId).emit('update', data.content);
+                if(callback) {
+                    callback({success: true});
+                }
             }
-        }, 5000);
-    });
+            catch(error) {
+                console.log("Unable to save changes", error);
+                if(callback) {
+                    callback({success: false, error: "Save failed"});
+                }
+            }
+        });
 
-    socket.on('disconnect', () => {
-        console.log(`User disconnected: ${socket.id}`);
-        // Optionally notify others in the room
-        socket.to(docId).emit('user-disconnected', { userId: socket.id });
+        socket.on('disconnect', () => {
+            socket.to(docId).emit('User disconnected', )
+        });
     });
-});
 }

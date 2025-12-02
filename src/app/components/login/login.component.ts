@@ -34,8 +34,7 @@ export class LoginComponent {
             localStorage.setItem("jwt_token", response.token);
             localStorage.setItem("userId", response.userId);
             localStorage.setItem("username", response.username);
-            this.socketService.connectSocket(response.token);
-            // this.socketService.sendMessage('create', "helloo Sockett");
+            localStorage.setItem("email", response.email)
             this.router.navigateByUrl("/home");
           }
           else {

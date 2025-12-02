@@ -1,9 +1,12 @@
-import { Component, OnInit } from '@angular/core';
+import { AfterViewInit, Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { QuillModule } from 'ngx-quill';
 import { DocumentService } from '../../services/document.service';
 import { SocketService } from '../../services/socket.service';
 import { CommonModule } from '@angular/common';
+import { AuthService } from '../../services/auth.service';
+import { Router } from '@angular/router';
+import { concatMap, EMPTY, switchMap } from 'rxjs';
 
 @Component({
   selector: 'app-editor',
@@ -11,22 +14,24 @@ import { CommonModule } from '@angular/common';
   templateUrl: './editor.component.html',
   styleUrl: './editor.component.css'
 })
-export class EditorComponent implements OnInit {
-  constructor(private docService: DocumentService, private socketService: SocketService) {
+export class EditorComponent implements OnInit, AfterViewInit {
+  constructor(private docService: DocumentService, private socketService: SocketService, private authService: AuthService, private router: Router) {
     
   }
   content: any|null;
   collaborators : any|null;
   currentUser = {
-    username: 'you',
-    email: 'you@example.com'
+    username: localStorage.getItem('username'),
+    email: localStorage.getItem('email')
   };
-
+  quill : any;
   documentTitle = '';
   searchQuery = '';
   showSearch = false;
   isSaving = false;
+  saveStatus: 'Saved all changes' | 'Saving...' | 'Failed' = 'Saved all changes';
   lastSaved = new Date();
+  isRemoteChange = false;
 
   editorConfig = {
     toolbar: [
@@ -47,29 +52,78 @@ export class EditorComponent implements OnInit {
     ]
   };
 
+  ngAfterViewInit() {
+    this.socketService.listenToDocumentUpdates().subscribe({
+      next: (newContent) => {
+        this.isRemoteChange = true;
+        this.content = newContent;
+        setTimeout(() => {
+          this.isRemoteChange = false;
+          console.log(`Remote update applied`);
+        }, 100);
+      }
+    })
+  }
+
   ngOnInit(): void {
     const docId = localStorage.getItem('docId');
-    if(docId) this.docService.getDocumentByDocId(docId).subscribe({
-      next: (response: any) => {
-        this.content = response.data.content;
-        this.collaborators = response.data.collaborators;
-        this.documentTitle = response.data.title;
-        console.log(response)
-        this.socketService.sendMessage('join', {docId});
-        this.socketService.listenToUpdates().subscribe({
-          next: (newContent) => {
-            this.content = newContent;
-          }
+    const token = this.authService.getToken();
+    if(docId && token) {
+      this.docService.getDocumentByDocId(docId).pipe(
+        concatMap((response: any) => {
+          this.content = response.data.content;
+          this.collaborators = response.data.collaborators;
+          this.documentTitle = response.data.title;
+          console.log(response);
+          return this.socketService.connectSocket(token, docId);
+        }),
+        concatMap((status) => {
+            if(status) {
+              console.log('Sockect Connection Successful');
+              return this.socketService.joinRoom(this.currentUser.username);
+            }
+            else {
+              console.log('Sockect Connection Failed')
+              return EMPTY;
+            }
+          }),
+        concatMap((joinStatus: boolean) => {
+              if(joinStatus) {
+                console.log(`Joined room - ${docId}`);
+                return this.socketService.listenToUserUpdates();
+              }
+              else {
+                window.alert('Unable to join room, please try again');
+                return EMPTY;
+              }
         })
-      }
-    });
+      ).subscribe((userUpdateResponse: any) => {
+        console.log(userUpdateResponse);
+      })
+    }
+    else {
+      this.router.navigateByUrl(this.router.url.replace('/editor', '/home'));
+    }
   }
 
   handleChanges() {
-    this.socketService.sendMessage('save', {
-      id: localStorage.getItem('docId'),
-      content: this.content
-    })
+    if(!this.isRemoteChange) {
+      console.log('Change is triggered');
+      this.isSaving = true;
+      this.saveStatus = 'Saving...';
+      this.socketService.saveDocument({
+        id: localStorage.getItem('docId'),
+        content: this.content
+      }).subscribe({
+        next: (saveFlag) => {
+          setTimeout(() => {
+            this.isSaving = false;
+            if(saveFlag) this.saveStatus = 'Saved all changes';
+            else this.saveStatus = 'Failed';
+          }, 200);
+        }
+      });
+    }
   }
 
   toggleSearch() {
@@ -88,17 +142,13 @@ export class EditorComponent implements OnInit {
         }
         else {
           this.collaborators.push(result.username);
-
-          // Notify via socket (optional)
-          // this.socket.emit("collab-added", { docId: this.docId, user: newUser });
-
           this.toggleSearch();
         }
       });
     }
 
     getUserInitial() {
-      return this.currentUser.username.charAt(0).toUpperCase();
+      return this.currentUser.username?.charAt(0).toUpperCase();
     }
 
     getColorForName(name: string) {
@@ -113,8 +163,12 @@ export class EditorComponent implements OnInit {
     }
 
     saveDocument() {
-      // Save document logic
-      console.log('Saving document');
+      if (this.saveStatus == 'Failed' || this.saveStatus == 'Saving...') {
+        this.saveDocument();
+      }
+      else {
+        window.alert('The latest changes are saved already.')
+      }
     }
 
     shareDocument() {

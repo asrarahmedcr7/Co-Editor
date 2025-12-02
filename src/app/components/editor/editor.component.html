@@ -113,7 +113,7 @@
       <div class="status-info">
         <div class="save-status" [class.saving]="isSaving" [class.saved]="!isSaving">
           <i class="fas" [class.fa-circle-notch]="isSaving" [class.fa-check-circle]="!isSaving"></i>
-          {{ isSaving ? 'Saving...' : 'All changes saved' }}
+          {{ saveStatus }}
         </div>
         <div class="last-saved">
           Last saved: {{ lastSaved | date:'medium' }}

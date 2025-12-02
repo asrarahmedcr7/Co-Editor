@@ -1,17 +1,31 @@
 import DocumentService from "../services/document.service.mjs";
-
+import redis from '../redis.mjs';
 export default class DocumentController {
     static async getDocumentById(req, res) {
         const id = req.params.id;
         try {
             const doc = await DocumentService.getdocumentById(id);
+            if (!doc) {
+                return res.status(404).json({
+                    success: false,
+                    error: 'Document not found'
+                });
+            }
+            
+            const content = await redis.get(`doc-${id}`);
+            if (content) doc.content = content;
+            
             res.status(200).json({
                 success: true,
                 data: doc
-            })
+            });
         }
         catch(err) {
-            console.log(err);
+            console.log('Document Service Failure:', err);
+            res.status(500).json({ 
+                success: false, 
+                error: 'Failed to load document' 
+            });
         }
     }
     static async getDocumentsByUser(req, res) {

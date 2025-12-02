@@ -11,7 +11,8 @@ import { DocumentDTO } from '../../models/document-dto';
   styleUrl: './home.component.css'
 })
 export class HomeComponent implements OnInit {
-  
+  username?: string | null;
+  email?: string | null;
   documents: any;
   loading: boolean = true;
   constructor(private docService: DocumentService, private router: Router) {
@@ -20,6 +21,8 @@ export class HomeComponent implements OnInit {
 
   ngOnInit(): void {
     const userId = localStorage.getItem('userId');
+    this.username = localStorage.getItem('username');
+    this.email = localStorage.getItem('email');
     if(userId != null) {
       this.docService.getDocumentsByUserId(userId).subscribe({
         next: (response: any) => {
