@@ -7,6 +7,8 @@ import { CommonModule } from '@angular/common';
 import { AuthService } from '../../services/auth.service';
 import { Router } from '@angular/router';
 import { concatMap, EMPTY, switchMap } from 'rxjs';
+import { ToastrService } from 'ngx-toastr';
+import swal from 'sweetalert2';
 
 @Component({
   selector: 'app-editor',
@@ -15,7 +17,7 @@ import { concatMap, EMPTY, switchMap } from 'rxjs';
   styleUrl: './editor.component.css'
 })
 export class EditorComponent implements OnInit, AfterViewInit {
-  constructor(private docService: DocumentService, private socketService: SocketService, private authService: AuthService, private router: Router) {
+  constructor(private docService: DocumentService, private socketService: SocketService, private authService: AuthService, private router: Router, private toastr: ToastrService) {
     
   }
   content: any|null;
@@ -138,7 +140,14 @@ export class EditorComponent implements OnInit, AfterViewInit {
     if(docId) this.docService.addCollaborator(docId, this.searchQuery)
       .subscribe((result : any) => {
         if(result.success == false) {
-          window.alert(result.message);
+          swal.fire({
+            text: result.message,
+            confirmButtonText: 'Ok',
+            confirmButtonColor: '#3085d6',
+            icon: result.message == 'User already exists' ? 'info' : 'warning',
+            timer: 2000,
+            timerProgressBar: true
+          })
         }
         else {
           this.collaborators.push(result.username);
@@ -167,7 +176,10 @@ export class EditorComponent implements OnInit, AfterViewInit {
         this.saveDocument();
       }
       else {
-        window.alert('The latest changes are saved already.')
+        this.toastr.success('The latest changes are saved already.', '', {
+          positionClass: 'toast-top-right',
+          timeOut: 1500
+        });
       }
     }
 
@@ -175,4 +187,28 @@ export class EditorComponent implements OnInit, AfterViewInit {
       // Share document logic
       console.log('Sharing document');
     }
+
+    async leaveDocument() {
+    // 1. Leave the socket room (important!)
+    // this.socketService.leaveRoom();
+    
+    const result = await swal.fire({
+      title: 'Leave Document',
+      text: 'Do you really want to leave this document?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes, leave',
+      confirmButtonColor: '#d55',
+      cancelButtonText: 'No, stay',
+      cancelButtonColor: '#3085d6',
+      reverseButtons: true,
+      focusCancel: true
+    })
+    if (result.isConfirmed) {
+      setTimeout(() => {
+        this.router.navigate(['/home']);
+      }, 500);
+    }
+  }
+
 }

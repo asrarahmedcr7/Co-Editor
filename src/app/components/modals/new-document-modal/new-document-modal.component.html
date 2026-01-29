@@ -1,0 +1,132 @@
+<!-- new-document-modal.component.html -->
+<div class="modal-overlay" (click)="close()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    
+    <!-- Modal Header -->
+    <div class="modal-header">
+      <h2>Create New Document</h2>
+      <button class="close-btn" (click)="close()">×</button>
+    </div>
+    
+    <!-- Modal Body -->
+    <div class="modal-body">
+      <form [formGroup]="documentForm" (ngSubmit)="onSubmit()">
+        
+        <!-- Document Title -->
+        <div class="form-group">
+          <label for="title">Document Title</label>
+          <input
+            id="title"
+            type="text"
+            formControlName="title"
+            placeholder="Enter document title"
+            [class.error]="title?.invalid && title?.touched"
+          />
+          <div class="error-message" *ngIf="title?.invalid && title?.touched">
+            Title is required
+          </div>
+        </div>
+        
+        <!-- Document Description -->
+        <div class="form-group">
+          <label for="description">Description (Optional)</label>
+          <textarea
+            id="description"
+            formControlName="description"
+            rows="3"
+            placeholder="Brief description of the document..."
+          ></textarea>
+          <div class="char-count">
+            {{ description?.value?.length || 0 }}/200
+          </div>
+        </div>
+        
+        <!-- Collaborators Section -->
+        <div class="form-group">
+          <label>Collaborators</label>
+          
+          <!-- Selected Collaborators -->
+          <div class="selected-collaborators" *ngIf="selectedCollaborators.length > 0">
+            <div class="collab-chip" *ngFor="let user of selectedCollaborators">
+              <span class="collab-avatar">{{ user.username[0] }}</span>
+              <span class="collab-name">{{ user.username }}</span>
+              <button class="remove-collab" (click)="removeCollaborator(user)">
+                ×
+              </button>
+            </div>
+          </div>
+          
+          <!-- Search Input -->
+          <div class="search-container">
+            <div class="search-input">
+              <i class="fas fa-search"></i>
+              <input
+                type="text"
+                [(ngModel)]="searchQuery"
+                [ngModelOptions]="{standalone: true}"
+                (input)="searchUsers()"
+                placeholder="Search users to add as collaborators..."
+                (focus)="showSearchResults = true"
+              />
+            </div>
+            
+            <!-- Search Results Dropdown -->
+            <div class="search-results" *ngIf="showSearchResults && searchResults.length > 0">
+              <div
+                class="search-result-item"
+                *ngFor="let user of searchResults"
+                (click)="addCollaborator(user)"
+              >
+                <div class="result-avatar">{{ user.username[0] }}</div>
+                <div class="result-info">
+                  <div class="result-name">{{ user.username }}</div>
+                  <div class="result-email">{{ user.email }}</div>
+                </div>
+              </div>
+              
+              <div class="no-results" *ngIf="searchResults.length === 0 && searchQuery">
+                No users found for "{{ searchQuery }}"
+              </div>
+            </div>
+          </div>
+          
+          <!-- Selected Collaborators List (Alternative View) -->
+          <div class="collab-list" *ngIf="selectedCollaborators.length > 0">
+            <div class="collab-list-header">
+              <span>Selected Collaborators ({{ selectedCollaborators.length }})</span>
+            </div>
+            <div class="collab-list-items">
+              <div class="list-item" *ngFor="let user of selectedCollaborators; let i = index">
+                <div class="item-avatar">{{ user.username[0] }}</div>
+                <div class="item-info">
+                  <div class="item-name">{{ user.username }}</div>
+                  <div class="item-email">{{ user.email }}</div>
+                </div>
+                <button class="item-remove" (click)="removeCollaborator(user)">
+                  <i class="fas fa-times"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Modal Footer -->
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="close()">
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="documentForm.invalid || isSubmitting"
+          >
+            <span *ngIf="!isSubmitting">Create Document</span>
+            <span *ngIf="isSubmitting">Creating...</span>
+          </button>
+        </div>
+        
+      </form>
+    </div>
+    
+  </div>
+</div>

@@ -46,11 +46,17 @@
     <main class="main-content">
       <div class="documents-header">
         <h1 class="documents-title">Recent Documents</h1>
-        <button class="create-button">
+        <button class="create-button" (click)="toggleCreateDocument()">
           <span class="material-icons">add</span>
           Create
         </button>
       </div>
+
+      <app-new-document-modal
+      *ngIf="showCreateDocumentForm"
+      (closed)="toggleCreateDocument()"
+      (created)="onDocumentCreated($event)"
+      ></app-new-document-modal>
 
       <div class="documents-grid">
         <div class="document-card" *ngFor="let doc of documents" (click)="handleClick(doc._id)">

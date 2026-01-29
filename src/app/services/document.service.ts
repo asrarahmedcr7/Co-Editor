@@ -21,4 +21,8 @@ export class DocumentService {
     return this.http.post(`${this.api_url}/${docId}/add-collaborator`, { username });
   }
 
+  createDocument(creator: string, collaborators: string[]) {
+    return this.http.post(`${this.api_url}/create`, { creator, collaborators });
+  }
+
 }

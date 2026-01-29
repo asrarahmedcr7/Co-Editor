@@ -18,6 +18,10 @@ class UserService {
         const user = await User.findByIdAndDelete(userId);
         return user;
     }
+    static async getAllUsers() {
+        const users = await User.find({}, {username: 1, email: 1});
+        return users;
+    }
 }
 
 export default UserService;

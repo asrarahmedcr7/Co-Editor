@@ -42,24 +42,10 @@
       <h3>Collaborators</h3>
       <span class="collab-count">{{ collaborators.length }}</span>
     </div>
-
-    <div class="collab-list">
-      <div *ngFor="let c of collaborators" class="collab-item">
-        <div class="avatar" [ngStyle]="{'background-color': getColorForName(c.username)}">
-          {{ c.username[0] | uppercase }}
-        </div>
-        <div class="collab-info">
-          <span class="collab-name">{{ c.username }}</span>
-          <span class="collab-role">{{ c.role }}</span>
-        </div>
-        <div class="collab-status" [class.active]="c.isActive"></div>
-      </div>
-    </div>
-
     <div class="add-collab-section">
       <button class="add-btn" (click)="toggleSearch()">
         <i class="fas fa-user-plus"></i>
-        Add Collaborator
+        Add
       </button>
 
       <div *ngIf="showSearch" class="search-box">
@@ -75,6 +61,19 @@
         <button class="search-add-btn" (click)="addCollaborator()">
           Add
         </button>
+      </div>
+    </div>
+
+    <div class="collab-list">
+      <div *ngFor="let c of collaborators" class="collab-item">
+        <div class="avatar" [ngStyle]="{'background-color': getColorForName(c.username)}">
+          {{ c.username[0] | uppercase }}
+        </div>
+        <div class="collab-info">
+          <span class="collab-name">{{ c.username }}</span>
+          <span class="collab-role">{{ c.role }}</span>
+        </div>
+        <div class="collab-status" [class.active]="c.isActive"></div>
       </div>
     </div>
   </div>
@@ -96,6 +95,10 @@
         </button>
         <button class="action-btn" title="More Options">
           <i class="fas fa-ellipsis-h"></i>
+        </button>
+        <button class="floating-leave-btn" (click)="leaveDocument()" title="Leave Document">
+          <i class="fas fa-sign-out-alt"></i>
+          <span>Leave</span>
         </button>
       </div>
     </div>

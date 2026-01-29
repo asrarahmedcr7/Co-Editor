@@ -7,6 +7,7 @@ import socketConnect from './socket.mjs';
 import documentRoutes from './routes/document.routes.mjs';
 import authRoutes from './routes/auth.routes.mjs';
 import backupService from './backup/backupService.mjs';
+import userRoutes from './routes/users.routes.mjs';
 // import User from './models/user.model.mjs';
 
 const app = express();
@@ -15,6 +16,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use('/api/documents', documentRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
 
 dotenv.config();
 const url = process.env.URL.toString();

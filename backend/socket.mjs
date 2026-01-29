@@ -2,6 +2,7 @@ import { Server as SocketIoServer } from 'socket.io'
 import jwt from 'jsonwebtoken'
 import dotenv from 'dotenv';
 import redis from './redis.mjs';
+import connectionTracker from './services/connectionTracker.mjs';
 dotenv.config();
 
 export default function socketConnect(server) {
@@ -35,7 +36,8 @@ export default function socketConnect(server) {
         socket.on('join', async (username, callback) => {
             socket.join(docId);
             callback({ success: true });
-            socket.to(docId).emit('User Joined', username);
+            connectionTracker.addUser(socket.id, { username, docId })
+            socket.to(docId).emit('user-joined', username);
         });
 
         socket.on('save', async (data, callback) => {
@@ -55,8 +57,30 @@ export default function socketConnect(server) {
             }
         });
 
-        socket.on('disconnect', () => {
-            socket.to(docId).emit('User disconnected', )
+        socket.on('disconnect', (reason) => {
+            const disconnectedUser = connectionTracker.removeUser(socket.id);
+            const isConnected = (disconnectedUser && connectionTracker.isUserInRoom(disconnectedUser.roomId));
+            if(isConnected) console.log(`${disconnectedUser.username} is connected via another tab`);
+            else {
+                console.log(`${disconnectedUser.username} completely left the room`);
+                socket.to(disconnectedUser.roomId).emit('user-left', {
+                    username: disconnectedUser.username,
+                    reason: reason
+                })
+            }
         });
+
+        socket.on('leave-room', (reason) => {
+            const removedUser = connectionTracker.removeUser(socket.id);
+            const isConnected = (removedUser && connectionTracker.isUserInRoom(removedUser.roomId));
+            if (isConnected) {
+                const leftoverConnections = connectionTracker.getUserConnections(removedUser.username);
+                for ( const socketId in leftoverConnections) connectionTracker.removeUser(socketId);
+            }
+            socket.to(removedUser.roomId).emit('user-left', {
+                username: removedUser.username,
+                reason: reason
+            })
+        })
     });
 }

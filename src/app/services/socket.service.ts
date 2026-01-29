@@ -42,13 +42,13 @@ export class SocketService {
 
     listenToUserUpdates() {
       return new Observable((observer) => {
-        this.socket?.on('User Joined', (username: string) => {
+        this.socket?.on('user-joined', (username: string) => {
           observer.next({
             username,
             status: 'Online'
           })
         });
-        this.socket?.on('User Disconnected', (username: string) => {
+        this.socket?.on('user-disconnected', (username: string) => {
           observer.next({
             username,
             status: 'Disconnected'
